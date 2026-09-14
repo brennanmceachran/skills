@@ -1,14 +1,14 @@
 # Common Plan Failure Modes
 
-Watch for these while drafting.
+Watch for these while drafting. Use these examples as search anchors; confirm matching files, scripts, routes, and workflow states in the current project before using them.
 
 ## Business Story Is Too Thin
 
 Bad:
-The plan says we are “adding channel continuity” or “supporting account-scoped identities” but never gives one simple story that makes the behavior obvious.
+The plan says we are “adding channel continuity” or “supporting dealer-scoped actors” but never gives one simple story that makes the behavior obvious.
 
 Good:
-The plan says something like: Bob emails Acme Support, then later sends a chat message, and the product should continue the same customer relationship because both ingress paths resolve through one account-scoped identity boundary.
+The plan says something like: Bob emails the application, then later sends a Slack message, and the application should answer from the same dealer-scoped contact because both ingress paths resolve through the same actor boundary.
 
 The problem is not missing polish. The problem is that a thin business story leaves the implementer with no human-scale proof to anchor the rest of the plan.
 
@@ -28,7 +28,7 @@ Bad:
 “Extend the shared actor ingress path.”
 
 Good:
-“Make the real `supportClient.reply({ text, customer })` call site visible in `apps/portal/src/server/support.ts`, remove helper-chasing wrappers that hide it, and leave one direct path a future reader can understand in one file.”
+“Make the real `caller.agent.stream({ text, actor })` call site visible in the app's server-side chat handler (for example, `apps/web/src/server/chat-bot.ts`), remove helper-chasing wrappers that hide it, and leave one direct path a future reader can understand in one file.”
 
 The smell is not the verb alone. The smell is a milestone that never makes the end state concrete enough to review.
 
@@ -38,7 +38,7 @@ Bad:
 The validation says “prove continuity works” but never says that the same contact must already carry both lookup keys for the proof to succeed.
 
 Good:
-The plan says plainly that the proof depends on one pre-linked account-scoped customer, and that a failed proof may mean the setup is incomplete rather than the implementation being wrong.
+The plan says plainly that the proof depends on one pre-linked dealer-scoped contact, and that a failed proof may mean the setup is incomplete rather than the implementation being wrong.
 
 When the proof conditions are hidden, every failure becomes ambiguous.
 
@@ -55,7 +55,7 @@ Good plans often need that contrastive sentence because it prevents plausible bu
 ## Upstream Knowledge Is Not Embedded
 
 Bad:
-The draft says “use the SDK directly” or “follow the framework docs” without translating the relevant upstream truth into repository-local language.
+The draft says “use the Chat SDK directly” or “follow the Next.js docs” without translating the relevant upstream truth into repo-local language.
 
 Good:
 The draft explains which documented upstream seam matters, why it is the right seam here, and what the implementation should preserve or avoid because of that.

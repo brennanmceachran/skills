@@ -1,4 +1,4 @@
 interface:
   display_name: "Product Design System"
-  short_description: "Workflow-first product and marketing UI doctrine"
-  default_prompt: "Use $product-design-system to design or review this interface using the project's local system and the portable workflow-first doctrine."
+  short_description: "Workflow-first product and marketing UI rules"
+  default_prompt: "Use $product-design-system to design or review UI in this repo using the codified workflow-first product and marketing system."

@@ -1,19 +1,19 @@
 ---
 name: deslop
-description: Run a multi-agent review-readiness pass on a nearly finished change
+description:
+  Run a multi-agent review-readiness pass on a nearly finished change
   before commit; fan out parallel review agents across rule conformance, type
   safety, and overengineering, then synthesize and apply the worthwhile fixes.
 ---
 
 # Deslop
 
-Use this skill after the change is functionally correct and before `commit`. The PR should be describing already-deslopped code, not code that still needs cleanup.
+Use this skill after the change is functionally correct and before `commit`. The PR should be describing already-deslopped code, not code that still needs cleanup. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
-Use the host's delegation policy and available tools. Skill invocation does not
-create delegation authority that the host or user has withheld. This workflow is
-strongest with the three independent passes below. If delegation is unavailable,
-complete the local checks and synthesis, disclose the missing independent review,
-and do not claim the full deslop pass completed.
+Explicit invocation of `$deslop` grants permission to launch the required
+parallel subagents described below. This skill does not work correctly without
+that delegation; do not replace the required subagent pass with a local-only
+equivalent unless the execution environment prevents spawning agents.
 
 ## Goals
 
@@ -43,23 +43,28 @@ Launch exactly these 3 parallel subagents as soon as the context bundle is ready
 
 Before delegating, collect and pass the exact paths the reviewers need:
 
-- the repository's root guidance file (`AGENTS.md`, `CONTRIBUTING.md`, or equivalent)
-- nested guidance files for the changed areas
-- the repository's documentation index, planning standard, and design principles when present
-- any design document directly relevant to the changed area
-- the relevant active implementation plan or working note when one exists
+- repo root `AGENTS.md`
+- nested `AGENTS.md` files for the changed areas
+- the project's documentation index (for example, `docs/index.md`)
+- the project's execution-plan standard (for example, `docs/PLANS.md` or `PLANS.md`)
+- the project's design-documentation index (for example, `docs/design-docs/index.md`)
+- the project's documented design principles (for example, `docs/design-docs/core-beliefs.md`)
+- any design doc directly relevant to the changed area
+- the relevant active exec plan when one exists for the current work
 - the changed files and enough nearby context to review them properly
 
-Discover project-specific locations rather than assuming a fixed `docs/` layout. If the
-change has a matching plan, tell each reviewer to study it before the focused pass;
-plans often carry acceptance criteria absent from the ticket or design docs.
+If you're working on an ExecPlan, also include:
+
+- inspect the project's active execution-plan directory (for example, `docs/exec-plans/active/`)
+- if one clearly matches the current task, inform the sub agent to study it extensively before starting their focused review as often it contains relevant context, constraints, and acceptance criteria that are not captured in the ticket or design docs.
 
 ## Delegation protocol
 
 1. Read the context bundle yourself first so the delegation is precise.
 2. Spawn the 3 required parallel subagents immediately.
    - Do not wait to run local linting or slop checks before delegating.
-   - Use subagents only when host policy and user scope permit delegation.
+   - Treat explicit `$deslop` invocation as explicit permission to use these
+     required subagents.
    - The point is to let the reviewers work in parallel while you do local
      verification.
    - If you explicitly choose subagent model settings, use the smartest model
@@ -71,9 +76,9 @@ plans often carry acceptance criteria absent from the ticket or design docs.
    - clear instructions to return findings first, ordered by severity, with file
      references
 4. Wait for all review agents to return.
-   - While they run, inspect the diff and run any repository-provided complexity,
-     duplication, dead-code, or lint-delta check. Discover commands from manifests,
-     task files, and project guidance; do not invent a command when none exists.
+   - While they run, start with the project's code-complexity delta analysis (for example, a `lint:slop:delta` script in `package.json`, invoked with `pnpm -w lint:slop:delta` when defined) to prime yourself on
+     the highest positive deltas, newly introduced hotspots, and the largest
+     improvements.
 5. Read all responses and synthesize them into one balanced report with these
    headings:
    - `How did we do?`
@@ -84,7 +89,7 @@ plans often carry acceptance criteria absent from the ticket or design docs.
 
 ## What to fix automatically
 
-If you are in an authorized implementation flow, apply the worthwhile feedback immediately before commit. Prioritize:
+If you are in an unattended implementation flow, apply the worthwhile feedback immediately before commit. Prioritize:
 
 - type drift, casting, or duplicated type definitions
 - violations of documented repo boundaries or design beliefs
@@ -97,13 +102,12 @@ If feedback is speculative, conflicts across reviewers, or would widen scope mat
 
 1. Gather the context bundle.
 2. Launch the 3 required review agents in parallel.
-3. While they run, inspect the diff and run the project's narrowest relevant cleanup checks.
+3. While they run, use the project's code-complexity delta analysis to identify the biggest regressions and improvements, then run any other narrow local checks you need.
 4. Wait for their responses and synthesize them.
 5. Apply the worthwhile feedback that is clearly in scope.
 6. Rerun the narrowest affected validation immediately.
-7. Update local workpad or commit text when those files are in the authorized
-   implementation scope. Update PR-facing text or any external system only when
-   the user has authorized that remote write. Otherwise report the needed update.
+7. Update workpad, commit text, and PR-facing text so they describe the final
+   post-deslop state rather than the earlier draft state.
 
 ## Stop rules
 

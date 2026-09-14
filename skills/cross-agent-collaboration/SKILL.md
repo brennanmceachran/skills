@@ -1,34 +1,37 @@
 ---
 name: cross-agent-collaboration
-description: Coordinate Codex and Claude Code in the current worktree. Use focused consultation, implementation, and independent review with the available agents and the user's model preferences. Use for explicit requests to consult or delegate to either agent.
+description: Coordinate Codex and Claude Code in the current worktree. Proactively use Fable for substantial planning, architecture consultation, and independent review; Opus for UI and animation; and Codex for implementation, debugging, refactors, and tests when Claude coordinates. Use for explicit requests to consult or delegate to either agent.
 ---
 
 # Cross-Agent Collaboration
 
 The agent holding the user's task coordinates the work and owns the final result.
-By default, launch the specialist from the current working directory so it sees
-the same worktree, including uncommitted files. Honor user requests for isolation;
-make any separate checkout explicit and define how changes will be integrated.
+Launch the specialist CLI from the present working directory: the child uses this
+same worktree, including uncommitted files. Do not create another worktree, pass
+`--worktree`, switch branches, or change directories to launch a delegate. Use these examples as search anchors; confirm matching files, scripts, routes, and workflow states in the current project before using them.
 
 ## Route
 
-- Keep trivial work local. Delegate a concrete bounded outcome when a specialist
-  or independent perspective would materially improve the result and the host
-  and user permit delegation. Honor explicit model and agent choices.
-- With Codex coordinating, use Claude for consultation or independent review
-  when useful, and for UI craft when that is the preferred specialist. With
-  Claude coordinating, use Codex for bounded implementation or debugging when
-  useful. The coordinator owns integration and verification.
-- Select models from the installed CLI's current supported options and the
-  user's preferences. Do not hardcode an alias, silently substitute after a
-  failure, or assume the parent and child share model availability.
-- Delegated workers execute their assignment directly without recursively
-  delegating. Give each writable area one owner.
+- **Codex coordinating:** implement directly; consult Fable before substantial
+  architectural or planning decisions and get independent Fable review before
+  finalizing substantial work. Delegate bounded UI, animation, and visual craft
+  work to Opus.
+- **Claude coordinating:** own problem framing, architecture, design judgment,
+  and integration. Delegate defined implementation, debugging, refactors, and
+  tests to Codex. Use a fresh Fable session for independent consultation/review
+  and Opus for substantial UI implementation.
+- Keep trivial work local. Honor explicit user choices. Do not repeat equivalent
+  reviews of unchanged work. Delegated workers execute directly without launching
+  another agent or handing the assignment back.
 
-Use the host's normal approval mode and configured integrations. Verify the
-installed CLI's supported flags before launch. A child never inherits broader
-OS permissions or connector access merely because the parent has them. Do not
-weaken permissions to bypass a failed launch; report the actual missing capability.
+Use `--model fable` for consultation/review and `--model opus` for UI implementation.
+Codex workers use the configured model unless the user specifies one. Do not
+silently substitute a model after an error.
+
+Default Claude delegates to `--permission-mode auto` with their normal tool set
+and configured integrations. Define consult/review/implementation authority in
+the brief; do not turn every review into a tools-only file reader. Auto mode
+evaluates actions; it does not transfer the parent's OS permissions or tools.
 
 ## Handoff
 
@@ -49,10 +52,13 @@ accordingly. Have the worker state its understanding and assumptions, and return
 specific questions when blocked. Independent review starts fresh with full user
 requirements and evidence; continuation uses the existing worker plus a delta.
 
-For UI work, include the project's design guidance, an actual running URL, and
-relevant screenshots or interaction states. Assign ownership of startup,
-browser sessions, and rendered verification. If only the coordinator has a
-required browser capability, return captures to the same worker for refinement.
+For Opus UI work, include the `product-design-system` skill, the
+running URL from checking the local development environment's status (for example, `pnpm local:status`), and relevant screenshots/interaction states.
+Give the worker ownership of rendering, inspection, and refinement using the
+agent-browser skill and available local tools. Include a working runtime URL or
+assign startup to one owner. When a required browser capability is only available
+to the coordinator, return captures to the same worker for refinement. Do not
+default to implementation without a way to inspect the result.
 
 ## Launch, supervise, integrate
 
@@ -74,7 +80,8 @@ specific session for corrections. Repeated failure at the same boundary calls fo
 diagnosing that boundary, not restarting the worker with the same brief. A fresh
 assignment or independent review gets a fresh session.
 
-The coordinator owns the project's required integration checks and applicable
-runtime/browser proof. Focused checks are useful worker evidence, not substitutes
-for required gates. Use the project's formatter and verification commands. Report unrun checks honestly and summarize
+The coordinator owns integration checks: the project's full static checks (for example, `pnpm check-all`), the project's runtime tests (for example, `pnpm test`), and the
+required mutation gate before mergeability, plus applicable runtime/browser proof.
+Focused package checks are useful worker evidence, not substitutes for those gates.
+Use the project's formatter commands (for example, `pnpm format` or `pnpm format:fix` using oxfmt) for formatting. Report unrun checks honestly and summarize
 the specialist's material contribution in the final result.

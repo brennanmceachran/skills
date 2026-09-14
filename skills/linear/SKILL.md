@@ -1,20 +1,15 @@
 ---
 name: linear
-description: Read and update Linear issues, persistent workpads, workflow states, PR attachments, and review evidence through an available Linear connector or GraphQL tool.
+description: |
+  Linear GraphQL patterns for Symphony project runs. Use the injected
+  `linear_graphql` tool for issue lookup, workpad sync, state transitions,
+  PR attachments, and optional file uploads.
 ---
 
-# Linear
+# Linear GraphQL
 
-Use the available authenticated Linear connector, or a GraphQL tool such as
-`linear_graphql` when the host provides it. Inspect the actual tool schema before
-calling it; no particular orchestration platform or injected tool is required.
-Never expose credentials. Read-only lookup does not authorize issue changes,
-comments, uploads, or state transitions; make those writes only within the
-user's authorized scope, including authorization already established in session.
-
-Resolve the issue, team, project, and workflow from current evidence. Use exact
-IDs returned by the service; do not reuse identifiers from examples. Read local
-project instructions for workflow semantics and workpad conventions.
+Use this skill only inside a Symphony-run Codex app-server session. Symphony
+injects the `linear_graphql` tool dynamically into the session and handles auth. Use these examples as search anchors; confirm matching files, scripts, routes, and workflow states in the current project before using them.
 
 ## Tool input
 
@@ -29,12 +24,10 @@ project instructions for workflow semantics and workpad conventions.
 
 ## Workpad
 
-When the project uses a workpad, maintain its documented local file and sync it
-to one persistent Linear comment at meaningful milestones within authorized scope.
-Key stored comment IDs by issue and verify the comment belongs to that issue
-before updating it; do not reuse a bare ID from another checkout or task.
+Maintain a local `workpad.md` in the workspace. Update it freely, then sync it
+to one persistent Linear comment at milestones.
 
-Create the workpad comment and save the returned comment ID using the project's issue-scoped convention:
+Create the workpad comment and save the returned comment ID to `.workpad-id`:
 
 ```graphql
 mutation CreateComment($issueId: String!, $body: String!) {
@@ -47,7 +40,7 @@ mutation CreateComment($issueId: String!, $body: String!) {
 }
 ```
 
-Update the same verified comment in place:
+Update the same comment in place after reading `.workpad-id`:
 
 ```graphql
 mutation UpdateComment($id: String!, $body: String!) {
@@ -57,13 +50,20 @@ mutation UpdateComment($id: String!, $body: String!) {
 }
 ```
 
-For review evidence, keep stable links in the workpad. Use a project's existing
-evidence-sync helper when present and documented; do not assume a helper script
-exists or create duplicate evidence comments on each update.
+For review evidence, keep the normal markdown references in `workpad.md`, then
+synchronize it:
+
+
+Sync the current issue's workpad evidence through the project's review-evidence mechanism (for example, a `sync-linear-review-evidence.js` helper under `.symphony/scripts/`).
+
+
+This synchronization scans the whole workpad for Linear-hosted evidence URLs and
+upserts one managed `## Review Evidence` comment with embedded image/video
+nodes. Store the managed comment ID in `.review-evidence-id`.
 
 ## Common patterns
 
-When you already have a Linear issue identifier like `APP-7`, query it directly:
+When you already have a Linear issue identifier like `PROJECT-7`, query it directly:
 
 ```graphql
 query IssueByKey($id: String!) {
@@ -99,11 +99,16 @@ query IssueByKey($id: String!) {
 }
 ```
 
-These are query examples, not a frozen copy of Linear's schema. If the service
-reports a validation error, inspect current documentation or a narrowly scoped
-schema lookup before retrying. Do not dump the full schema into context.
-Check both GraphQL errors and mutation `success` before reporting a write as done.
-Paginate comments or results when the required record is not in the first page.
+Avoid these patterns in this environment:
+
+- `issueV2`
+- `team(key: ...)`
+- `issues(filter: { identifier: ... })`
+- `__schema`
+- `__type`
+
+Those shapes either already produced GraphQL validation errors in live testing
+or waste large amounts of context.
 
 Create a comment:
 
@@ -159,12 +164,7 @@ Attach a GitHub PR:
 
 ```graphql
 mutation AttachPr($issueId: String!, $url: String!, $title: String) {
-  attachmentLinkGitHubPR(
-    issueId: $issueId
-    url: $url
-    title: $title
-    linkKind: links
-  ) {
+  attachmentLinkGitHubPR(issueId: $issueId, url: $url, title: $title, linkKind: links) {
     success
   }
 }
@@ -173,18 +173,8 @@ mutation AttachPr($issueId: String!, $url: String!, $title: String) {
 Optional file upload flow:
 
 ```graphql
-mutation FileUpload(
-  $filename: String!
-  $contentType: String!
-  $size: Int!
-  $makePublic: Boolean!
-) {
-  fileUpload(
-    filename: $filename
-    contentType: $contentType
-    size: $size
-    makePublic: $makePublic
-  ) {
+mutation FileUpload($filename: String!, $contentType: String!, $size: Int!, $makePublic: Boolean!) {
+  fileUpload(filename: $filename, contentType: $contentType, size: $size, makePublic: $makePublic) {
     success
     uploadFile {
       uploadUrl
@@ -201,8 +191,7 @@ mutation FileUpload(
 Upload flow:
 
 1. Choose the right upload mode:
-   - screenshots/images: use public access only when the intended sharing scope
-     permits it; otherwise use private access
+   - screenshots/images: `makePublic: true`
    - recordings/videos: `makePublic: false`
 2. Prefer `video/webm` for new recordings from `agent-browser`. Private
    `video/mp4` uploads also work if you already have an MP4 file.

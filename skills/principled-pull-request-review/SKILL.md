@@ -1,17 +1,17 @@
 ---
 name: principled-pull-request-review
 description:
-  Review GitHub pull requests as a principled review gate against the requested
-  ticket, developer workpad notes,
-  referenced repository principles, current official
+  Review project pull requests, diffs, or completed ticket work as a principled
+  pull-request review gate against the requested ticket, developer workpad notes,
+  referenced docs, the project's documented design principles, current official
   documentation for the technologies being used, real behavior verification, and
-  the available final-shape-review skill. Allow trusted GitHub checks for
+  the repo-local final-shape-review skill. Allow trusted GitHub checks for
   reviewed-head static and unit-test proof, but require reviewer-run
   end-to-end, proof, studio, stream, and human-like browser verification when
   they apply. Use when deciding whether a PR should pass, request changes, or
   receive only a comment; when separating code-review verdict, real
   verification, and operational merge readiness; when deciding the right GitHub
-  review action; or when the reviewer must account for issue context, workpad
+  review action; or when the reviewer must account for Linear context, workpad
   comments, PR bodies, ExecPlans, design docs, runtime proof, screenshots,
   recordings, browser checks, API calls, adapter proofs, or other evidence that
   the requested behavior works.
@@ -21,9 +21,9 @@ description:
 
 ## Overview
 
-Use this skill as a principled pull request review gate. The review is
+Use this skill as a principled pull request review gate for the project. The review is
 not a style pass: it must decide whether the reviewed PR should pass, request
-changes, or receive only a comment for the ticket being reviewed.
+changes, or receive only a comment for the ticket being reviewed. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
 Block only on issues that are material to the requested ticket, changed code, or
 affected runtime boundary. Do not turn operational merge blockers, unrelated
@@ -37,12 +37,11 @@ works.
 Default to review-only. Do not edit code unless the user explicitly asks for
 fixes after the gate runs.
 
-Use review sub-skills and independent agents only when the host's delegation
-policy and available tools permit them. Skill invocation does not create that
-authority and does not waive any review requirement. If independent review is
-unavailable, disclose the gap, complete the useful local review, and mark only
-the independent-review portion incomplete; do not fabricate a waiver or claim
-that the multi-agent gate passed.
+Explicit invocation of `$principled-pull-request-review` grants permission to
+run the required review sub-skills and their required subagents, including the
+fresh-eyes delegation required by `$final-shape-review`. If this skill is only
+used implicitly, or if the execution environment still prevents delegation,
+state that the full gate could not complete and mark the result provisional.
 
 ## Required Context
 
@@ -52,8 +51,8 @@ believes they implemented, and what the repo requires.
 Read these before judging the code:
 
 - repo root `AGENTS.md` and any nested `AGENTS.md` files in changed areas
-- the repository's design principles, architecture decisions, and banned-pattern guidance
-- the issue-tracker item, GitHub issue, PR body, or user-provided ticket
+- the project's documented design principles (for example, `docs/design-docs/core-beliefs.md`)
+- the Linear issue, GitHub issue, PR body, or user-provided ticket
 - the developer workpad comment or implementation notes when one exists
 - any ExecPlan, milestone note, design doc, or repo doc referenced by the ticket
   or workpad
@@ -72,34 +71,41 @@ could hide a material ticket or principle violation.
 
 ## Verification Standard
 
-Do not treat the repository's static checks, unit tests, typecheck, lint, or
+Do not treat the project's full static checks (for example, `pnpm check-all`), the project's runtime tests (for example, `pnpm test`), typecheck, lint, static analysis, or
 green CI as sufficient verification by themselves. Those checks prove the repo
 is not obviously broken. They do not prove the requested thing works.
 
-For a complete review, discover and record the repository's required gate checks. Static and unit
-checks may come from trusted CI when they are green for the exact reviewed head
-SHA. Discover the required commands and checks from repository guidance,
-manifests, and CI configuration; do not assume a package manager or command name.
+For a complete project PR review, record the required gate checks. Static and unit
+checks may come from trusted GitHub checks when they are green for the exact
+reviewed head SHA:
+
+- the project's full static checks, or a passing GitHub full-static-checks result for the reviewed head
+- the project's runtime tests, or a passing GitHub runtime-test result for the reviewed head
+- the project's lint checks (for example, `pnpm lint`) and the project's type checks (for example, `pnpm typecheck`), unless the same reviewed-head GitHub or
+  local full-static-checks transcript explicitly proves those exact tasks passed
 
 Run the gaps that PR CI does not cover yourself:
 
-- the canonical end-to-end suite when the changed behavior crosses that surface;
-  discover it from root and package scripts
+- the canonical end-to-end suite; discover it from root and package scripts
   such as `test:e2e`, Playwright, Cypress, or repo-declared browser workflow
   tests, run it locally when GitHub does not already prove that exact suite for
-  the reviewed head. Treat its absence as a gap only when end-to-end behavior is
-  relevant to the ticket. Do not count Storybook, visual-regression, or component-browser
+  the reviewed head, and treat the absence of a canonical e2e command as a
+  review gap. Do not count Storybook, visual-regression, or component-browser
   tests as the e2e suite unless the repo explicitly names that lane as e2e.
-- every proof or integration script relevant to the changed boundary, discovered
-  in root and changed-package manifests
-- final local smoke for application workbenches or developer studios named by
-  repository guidance; verify their real URLs and exercise the changed boundary
-  rather than assuming a fixed command or API name
+- every relevant runtime-proof script discovered in the root and changed package
+  manifests; for full app, runtime, local-service, Docker, worker, deployment,
+  probe, or integration wiring reviews, the project's production-shaped runtime proof (for example, `pnpm proof:runtime`) is mandatory
+- final local smoke for the app workbenches: start each project workbench,
+  including UI, database, and agent studios where present, then verify the printed page URLs
+  load. For app, API, agent, runtime, or integration reviews, also run a
+  lightweight agent-streaming smoke through the real app/API boundary. For
+  docs-only or non-runtime tooling PRs, mark each non-applicable smoke check
+  explicitly instead of implying it passed.
 
-Do not rerun equivalent static, lint, typecheck, or unit gates locally just to
+Do not rerun full static checks, lint, type checks, or runtime tests locally just to
 duplicate green GitHub checks for the reviewed head. Do not let those GitHub
-checks substitute for end-to-end tests, proof scripts, workbench page loads,
-boundary-specific streaming, or human-like browser verification unless CI has an explicit
+checks substitute for end-to-end tests, proof scripts, studio page loads,
+the application's agent-streaming boundary, or human-like browser verification unless GitHub has an explicit
 passing check for that exact proof and reviewed head. If any required gate was
 not run or not independently verified, name the exact reason, whether the gap is
 environmental or repo-owned, and whether it blocks the code-review verdict.
@@ -151,8 +157,8 @@ the PR cannot honestly be trusted for its ticket.
    - Identify the runtime boundary being exercised: app, API, database, auth,
      agent, tool, analytics, logs, or observability.
 
-3. Run the design-principles pass.
-   - Compare the implementation to the repository's discovered design principles.
+3. Run the core-beliefs pass.
+   - Compare the implementation to the project's documented design principles.
    - Look especially for incidental indirection, wrappers around stable APIs,
      speculative env or orchestration layers, extra intermediate data shapes,
      parallel workflow surfaces, and transition scaffolding that survives past
@@ -170,8 +176,9 @@ the PR cannot honestly be trusted for its ticket.
      framework/library features that may remove local code.
    - Prefer installed package docs, official docs, package READMEs, and source
      types over memory.
-   - Honor repository-specific rules that require installed or official docs for
-     a framework before reviewing its implementation.
+   - For Next.js work in this repo, always read the relevant installed Next docs
+     under the installed Next.js package's `dist/docs/` directory before reviewing
+     the implementation.
    - Record the docs actually read. Do not claim docs coverage from memory.
 
 5. Run real behavior verification.
@@ -183,26 +190,31 @@ the PR cannot honestly be trusted for its ticket.
      evidence was captured, and which acceptance criteria it confirms.
 
 6. Run `final-shape-review`.
-   - Use `$final-shape-review` as a required second look when that skill is available.
-   - Follow the host's delegation policy for any independent reviewers required
-     by `final-shape-review`.
-   - If delegation is unavailable, run its local fallback, record the missing
-     independent evidence, and judge whether that gap is material under actual
-     repository policy. Do not invent a user waiver or automatically downgrade
-     an otherwise complete review.
+   - Use the repo-local `$final-shape-review` skill as a required second look.
+   - If the skill is not already loaded, read
+     the installed `final-shape-review` skill and follow its workflow.
+   - Treat explicit `$principled-pull-request-review` invocation as explicit
+     permission to launch the subagents required by `$final-shape-review`.
+   - If the current execution environment prevents the fresh-eyes delegation
+     required by `final-shape-review`, do not claim this gate passed. Mark the
+     final-shape gate as missing, set `code_review_verdict: comment_only`, and
+     mark merge readiness blocked unless the user explicitly waives that
+     requirement.
    - Treat material final-shape findings as blockers when they show avoidable
      complexity in the changed surface that should not become the merged shape.
 
 7. Run required gate checks.
-   - Read CI check status for the exact reviewed head and use green repository-required
-     static and unit checks as proof when present.
-   - Run the end-to-end, proof, studio, stream smoke, and human-like browser
-     checks that are relevant to the changed behavior when GitHub has not already
+   - Read GitHub check status for the exact reviewed head and use green
+     full static, lint, type, and runtime-test checks as static/unit proof
+     when present.
+   - Run the required end-to-end, proof, studio, stream smoke, and human-like
+     browser checks from the Verification Standard when GitHub has not already
      proven those exact gates for the reviewed head.
    - Check any additional builds, migrations, screenshots, recordings, or
      runtime probes required by the ticket and touched boundary.
-   - Green reviewed-head CI is acceptable evidence for the exact gates it runs;
-     e2e, proof, workbench, stream, and click-through gates must not be forgotten.
+   - The repo baseline for mergeability remains full static checks and runtime tests, but
+     green reviewed-head GitHub checks are acceptable evidence for that baseline;
+     e2e, proof, studio, stream, and click-through gates must not be forgotten.
    - If verification was not run, say exactly why and decide whether that blocks
      the gate for this ticket.
 
@@ -262,20 +274,20 @@ Set `code_review_verdict: pass` only when all of these are true:
   that muddies the intended boundary
 - the workpad or developer notes are consistent with the implementation, ticket,
   and proof
-- the changed surface follows the repository's design principles, or any exception is explicitly
+- the changed surface follows the core beliefs, or any exception is explicitly
   justified by a relevant design doc or ticket requirement
 - the implementation uses framework and library features according to current
   documentation instead of programming around a solved problem
 - the `final-shape-review` pass finds no material simplification that should be
   done before PR or merge
 - real behavior verification is `verified` or honestly `not_applicable`
-- required static and unit gates pass, plus the end-to-end, proof, studio, and stream lanes relevant to the changed behavior,
+- required static, test, end-to-end, proof, studio, and stream smoke gates pass,
   or any missing proof is clearly non-blocking for this ticket
 
 Set `code_review_verdict: request_changes` when any of these are true:
 
 - the implementation fails or weakens the requested outcome
-- the implementation conflicts with a repository design principle in the ticket's changed
+- the implementation conflicts with a core belief in the ticket's changed
   surface without a real documented justification
 - the code adds wrappers, duplicate shapes, fallback paths, or orchestration that
   current docs or existing framework features make unnecessary
@@ -286,9 +298,8 @@ Set `code_review_verdict: request_changes` when any of these are true:
 - a material `final-shape-review` finding remains unresolved
 - real behavior verification is missing, stale, too indirect, or failing in a
   way that prevents trusting the ticket outcome
-- required static or unit proof, or a behavior-relevant end-to-end, proof,
-  studio, or stream lane, is missing, stale, or failing in a way that prevents
-  trusting the ticket outcome
+- required static, test, end-to-end, proof, studio, or stream smoke proof is
+  missing, stale, or failing
 
 Set `code_review_verdict: comment_only` when context is incomplete, the review
 cannot be honestly completed, or the useful response is a non-blocking note.
@@ -329,7 +340,7 @@ Then include:
 
 - `Ticket read`: issue, PR, workpad, ExecPlan, and referenced docs reviewed
 - `Docs read`: official or installed technology docs consulted
-- `Design-principles result`: pass/fail with principle-specific notes
+- `Core-beliefs result`: pass/fail with principle-specific notes
 - `Final-shape result`: pass/fail summary from `$final-shape-review`
 - `Reviewed head`: PR number and head SHA when reviewing a GitHub PR
 - `Real verification`: scenario exercised, command/browser/API path, evidence
@@ -339,10 +350,11 @@ Then include:
 - `Blocking findings`: ordered by severity, each with file/line, principle or doc
   basis, ticket impact, and required correction
 - `Non-blocking follow-ups`: useful notes that should not block this ticket
-- `Required gate verification`: discovered static/unit gates, e2e suite, proof
-  scripts, workbench or studio smokes, boundary-specific streaming when applicable,
-  CI check names/statuses/head SHA, builds, and missing proof
+- `Required gate verification`: the project's full static checks, the project's runtime tests, lint/typecheck,
+  e2e suite, proof scripts, UI workbench, database workbench, agent workbench,
+  the application's agent-streaming boundary when applicable, CI check names/statuses/head SHA, builds, and
+  missing proof
 
-When the host supports inline review directives, emit them for blocking findings
-with precise file/line locations. Otherwise use ordinary file and line references.
-Do not emit inline directives for broad synthesis or non-blocking commentary.
+For code review findings in the Codex app, emit inline `::code-comment{...}`
+directives for blocking findings when precise file/line locations are available.
+Do not emit directives for broad synthesis or non-blocking commentary.

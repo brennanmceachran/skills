@@ -1,28 +1,28 @@
 ---
 name: draft-exec-plan-with-user
-description: Draft or update a repository execution plan with the user by alternating between repository research, upstream research, and targeted interviewing. Use when the user wants to create, rescue, or improve a durable implementation plan that is strong enough to check in later, not just a loose outline.
+description: Draft or update a checked-in ExecPlan with the user by alternating between repo research, upstream research, and targeted interviewing. Use when the user wants to create, rescue, or improve an ExecPlan in the project's active execution-plan directory and wants a result that is strong enough to check in, not just a loose outline.
 ---
 
 # Draft Exec Plan With User
 
-This skill exists for collaborative planning, not formatting. Use it when the user wants a new ExecPlan, wants to strengthen an existing one, or wants to rescue a weak draft before it turns into bad tickets or bad code. The output should usually be an ExecPlan written into the repository or an update to an existing plan file. Writing the plan does not authorize creating a Git commit. If the work is still too uncertain, say so plainly and keep the result framed as a working draft rather than pretending it is ready.
+This skill exists for collaborative planning, not formatting. Use it when the user wants a new ExecPlan, wants to strengthen an existing one, or wants to rescue a weak draft before it turns into bad tickets or bad code. The output should usually be a checked-in ExecPlan or an update to an existing checked-in ExecPlan. If the work is still too uncertain for that, say so plainly and keep the result framed as a working draft rather than pretending it is ready. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
 ## Output Contract
 
-By default, this skill should leave the user with one of two things: an execution-plan file in the repository's conventional plan location that is strong enough to review and later commit, or a specific explanation of what missing truth still prevents that plan from being honest. Do not stop at “good ideas” or “possible structure.” The plan should be self-contained, concrete, and good enough that a future implementer could use it as a real handoff document.
+By default, this skill should leave the user with one of two things: a checked-in ExecPlan in the project's active execution-plan directory (for example, `docs/exec-plans/active/`) that is strong enough to review and commit, or a specific explanation of what missing truth still prevents that plan from being honest. Do not stop at “good ideas” or “possible structure.” The plan should be self-contained, concrete, and good enough that a future implementer could use it as a real handoff document.
 
-Before you write or update anything, resolve the exact target file. If the user is improving an existing plan, use that file. For a new plan, discover the repository's convention from its guidance and nearby plans. Follow that convention; if none exists, propose a clear `docs/plans/active/<slug>.md` location or a lighter working note.
+Before you write or update anything, resolve the exact target file. If the user is improving an existing plan, use that file. If this is a new plan, choose a slug that matches the intended work and create it in the project's active execution-plan directory unless the user explicitly wants a lighter working note first.
 
 ## Mandatory Reads
 
-Always start from repository truth, not memory. Discover and read:
+Always start from repo truth, not memory. Read:
 
-1. the root repository guidance file and local guidance for surfaces likely to be touched
-2. the repository's planning standard or plan template, if one exists
-3. relevant design principles, architecture decisions, and banned-pattern docs
-4. the strongest nearby completed plans, especially ones that handle business proof, preconditions, locked rules, runtime truth, and milestone specificity well
+1. every `AGENTS.md` file in the repo, starting at the project's root `AGENTS.md` and then reading the package- or app-local ones for the surfaces likely to be touched
+2. the project's execution-plan standard (for example, `docs/PLANS.md` or `PLANS.md`)
+3. the relevant docs in the project's design documentation (for example, `docs/design-docs/`), especially the project's documented design principles (for example, `docs/design-docs/core-beliefs.md`)
+4. the strongest nearby ExecPlans; for a concrete example of a strong plan in this repo, read a completed execution plan with a demonstrated end-to-end outcome (for example, a plan under `docs/exec-plans/completed/`) and notice how it handles business proof, preconditions, locked rules, runtime truth, and milestone specificity
 
-If the plan touches a framework or library whose behavior matters to the architecture, research its current installed or official source of truth. Honor repository-specific documentation rules. Then translate the important conclusions into the plan in your own words so the future implementer does not have to repeat that research.
+If the plan touches a framework or library whose behavior matters to the architecture, research the upstream source of truth as well. For Next.js work in this repo, that means reading the installed Next.js docs first, not relying on memory. For other libraries, prefer official docs or source code. Then translate the important conclusions into the ExecPlan in your own words so the future implementer does not have to repeat that research.
 
 ## Modes
 
@@ -66,7 +66,7 @@ Before you draft milestones, make the plan’s big picture concrete. A good plan
 
 ### 4. Draft From The Real Skeleton
 
-Do not draft from a blank page in your head. Draft against the repository's planning standard or strongest nearby plan and fill the required sections on purpose. The most important sections to get right are:
+Do not draft from a blank page in your head. Draft against the project's execution-plan standard and fill the required sections on purpose. The most important sections to get right are:
 
 - `Purpose / Big Picture`
 - `Context and Orientation`
@@ -93,7 +93,7 @@ For a stronger self-check, read [execplan-rubric.md](references/execplan-rubric.
 
 ### 6. Use The Repo’s Design Beliefs Aggressively
 
-Read the repository's design principles and architecture decisions before freezing plan language. If the current code is overbuilt, say so. If a wrapper is hiding the useful boundary, say so. If an upstream framework or library already gives the right seam, prefer that documented path over a repository-local invention. The plan should pull the future implementation toward code that is easier to explain, easier to verify, easier to delete, and harder to misunderstand.
+Read the project's documented design principles before freezing plan language. If the current code is overbuilt, say so. If a wrapper is hiding the useful boundary, say so. If an upstream framework or library already gives the right seam, prefer that documented path over a repo-local invention. The plan should pull the future implementation toward code that is easier to explain, easier to verify, easier to delete, and harder to misunderstand.
 
 If you see recurring traps while drafting, check [common-plan-failure-modes.md](references/common-plan-failure-modes.md).
 
@@ -140,7 +140,7 @@ Do not fake confidence. A plan that sounds polished but still forces the impleme
 
 Use these only when they help.
 
-- [good-execplan-example.md](references/good-execplan-example.md) for a self-contained fictional example and what to notice in it
+- [good-execplan-example.md](references/good-execplan-example.md) for a strong repo-local example and what to notice in it
 - [execplan-rubric.md](references/execplan-rubric.md) for the quality gate
 - [interview-question-bank.md](references/interview-question-bank.md) when you need the next best question
 - [common-plan-failure-modes.md](references/common-plan-failure-modes.md) when the draft feels plausible but wrong

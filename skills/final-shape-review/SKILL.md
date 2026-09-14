@@ -15,17 +15,12 @@ description:
 Use this skill after the change is functionally correct and the active round of
 review comments is addressed, but before final handoff or merge. Use it to zoom
 out once the hard part is over and ask: now that the real solution is visible,
-what would this code look like if it had felt obvious from the start?
+what would this code look like if it had felt obvious from the start? Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
-Use the host's delegation policy and available tools. Skill invocation does not
-create delegation authority that the host or user has withheld. If delegation is
-unavailable, complete the local zoom-out pass, disclose that independent review
-was unavailable, and do not claim the three-agent gate passed.
-
-Default to review-only. Apply local code changes only when the user explicitly
-asked to fix or improve the implementation, or when this runs inside an already
-authorized implementation flow. Commits, pushes, PR edits, tracker updates, and
-other remote writes require their own authorization.
+Explicit invocation of `$final-shape-review` grants permission to launch the
+required parallel subagents described below. Explicit invocation of a higher-level
+review skill that names `$final-shape-review` as a required step also grants
+permission for this skill's required subagents.
 
 ## What good looks like
 
@@ -97,17 +92,17 @@ Before delegating, gather and pass the concrete files the reviewers need:
 
 - repo root `AGENTS.md`
 - nested `AGENTS.md` files for the changed areas
-- the repository's planning standard and design principles when present
-- any design document directly relevant to the seam
+- the project's execution-plan standard (for example, `docs/PLANS.md` or `PLANS.md`)
+- the project's design-documentation index (for example, `docs/design-docs/index.md`)
+- the project's documented design principles (for example, `docs/design-docs/core-beliefs.md`)
+- any design doc directly relevant to the seam
 - the relevant issue, workpad, PR body, or active ExecPlan when one exists
 - a short summary of the review comments just addressed, when that context
   matters
 - the changed files plus nearby callers, validators, types, tests, and proof
   surfaces
 
-Discover project-specific paths from repository guidance. When framework or library
-behavior affects the judgment, read the current installed or official documentation
-before reviewing; honor any repository rule that names a required documentation source.
+For Next.js work in this repo, read the installed Next docs first, not memory.
 
 ## Delegation protocol
 
@@ -136,9 +131,10 @@ before reviewing; honor any repository rule that names a required documentation 
      that only move complexity around.
 5. Wait for all 3 reports.
 6. Synthesize the overlap, not the loudest single opinion.
-7. If local edits are authorized, apply the worthwhile simplifications that are clearly in scope; otherwise report them with precise file references.
+7. Apply the worthwhile simplifications that are clearly in scope.
 8. Rerun the narrowest affected validation immediately.
-9. Update a workpad or PR-facing summary only when that local or remote write is authorized; otherwise include the final-shape summary in the response.
+9. Update the workpad or PR-facing summary so it describes the final post-review
+   shape and any deferred simplifications.
 
 ## Required subagent output
 
@@ -175,7 +171,7 @@ state.
 
 ## What to change automatically
 
-If you are in an authorized implementation flow, apply only the simplifications
+If you are in an unattended implementation flow, apply only the simplifications
 that are clearly worth the churn now. Prioritize:
 
 - deleting dead wrappers, dead helpers, or dead intermediate shapes
@@ -195,10 +191,9 @@ Defer the simplification instead of landing it now when it would:
 - turn the end of the PR into a new architecture project
 - be subjectively cleaner but not clearly better
 
-When deferring, leave one crisp follow-up note in the project's existing workpad,
-issue tracker, or technical-debt system, if the user has authorized that write. Otherwise,
-include the note in the review output. State the better target shape and why it was not
-worth landing in the current change.
+When deferring, leave one crisp follow-up note in the existing workpad or
+tech-debt system that states the better target shape and why it was not worth
+landing in the current PR.
 
 ## Stop rules
 

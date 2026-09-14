@@ -1,8 +1,8 @@
 # CLI runbook
 
 Run from the present working directory. The child inherits the checkout and its
-uncommitted files; use a different checkout only when explicitly chosen for this assignment. `RUN` holds artifacts,
-not another checkout. Preserve its resolved path across shell tool calls.
+uncommitted files; do not add `cd`, `-C`, or `--worktree`. `RUN` holds artifacts,
+not another checkout. Preserve its resolved path across shell tool calls. Use these examples as search anchors; confirm matching files, scripts, routes, and workflow states in the current project before using them.
 
 ## Environment preflight
 
@@ -19,10 +19,12 @@ not another checkout. Preserve its resolved path across shell tool calls.
 - Preserve normal trusted repo/user configuration and integrations. Do not add
   `--bare`, `--safe-mode`, or `--strict-mcp-config` by default. Check init for actual
   tools and MCP status; mentioning a parent connector does not install it in Claude.
-- Assign startup, expensive checks, and cleanup to one owner. Read the target
-  project's documented startup and status commands. Share resolved URLs,
-  readiness, and browser session ownership. The coordinator owns long-lived
-  services; workers may own finite builds or proofs.
+- Assign startup, expensive checks, and cleanup to one owner. For project runtime or
+  database checks, check local development status (for example, `pnpm local:status`); start the project's dependencies (for example, `pnpm local up`)
+  or start the complete local development environment for the app (for example, `pnpm dev`). Share resolved URLs, readiness, and browser session
+  ownership. Docs/Storybook use their owning area's documented commands.
+  Keep long-lived dev servers under the coordinator's tracked process ownership;
+  workers use their URLs and can own finite preparation, builds, and checks.
 - Check required renderer/browser commands and evidence access before substantial
   UI work. The delegate should render, inspect, and refine its output. Give it a
   separate browser session against the existing server if a session cannot be shared.
@@ -45,15 +47,14 @@ tracked staged and unstaged changes only.
 
 ## Claude launch: auto mode, normal tools
 
-Use this for a Claude consultation, review, or implementation assignment after
-checking the installed CLI supports these flags. Change the model
+Use this for Fable consultation/review and Opus implementation. Change the model
 and assignment, not default tool availability. For review, specify no product-source
 edits while permitting scratch artifacts and relevant verification. Use an actual
 read-only tool restriction only when the assignment requires an enforced boundary;
 prompt scope alone is not enforcement.
 
 ```bash
-MODEL="<user-selected-supported-model>"
+MODEL=fable
 set -o pipefail
 command claude --print --model "$MODEL" --effort high \
   --permission-mode auto --permission-prompts none \
@@ -78,7 +79,7 @@ command claude --print --model "$MODEL" --effort high \
       else empty end'
 ```
 
-Use the exact model the user selected when specified. Preserve
+Set `MODEL=opus` for Opus, or use the exact version the user selected. Preserve
 this selection across shell calls and resume. Do not add
 `--tools` or `--allowedTools` by default. Normal tools let the delegate inspect
 diffs, run checks, render artifacts, and use its configured browser tools.
@@ -180,8 +181,9 @@ Assign expensive commands once and reuse valid evidence for unchanged inputs.
 
 For visual baselines, compare using the canonical environment before updating.
 Update only changes justified by the assignment. Separate unrelated baseline drift
-from the feature; a bulk update is not a passing comparison. Keep the project's required verification gates as the mergeability bar.
-Use its configured formatter. Stop only services/browser sessions this assignment started; keep
+from the feature; a bulk update is not a passing comparison. Keep root gates
+the project's full static checks (for example, `pnpm check-all`), the project's runtime tests (for example, `pnpm test`), and the project's mutation tests (for example, `pnpm test:mutation`) as the mergeability bar.
+Use the project's formatter (for example, oxfmt). Stop only services/browser sessions this assignment started; keep
 database volumes and other worktrees' resources.
 
 ## Codex implementation from Claude Code
@@ -228,9 +230,12 @@ command codex exec resume "$SESSION" \
 ```
 
 Preserve an original read-only boundary and explicit model selection.
-CLI flags and approval modes evolve. The examples are invocation patterns,
-not a claim that every host supports them. Check local help and inspect the
-actual init/result before relying on an option, model, connector, or resume.
+Claude CLI 2.1.270 live checks confirmed auto mode with normal tools for Opus 5
+and Fable, local shell inspection, temporary artifact rendering and visual reading,
+and a question answered through the same Opus session on resume. These checks do
+not establish that every configured connector or browser integration is available.
+Codex examples were checked against CLI 0.144.1 help; end-to-end Claude-to-Codex
+execution has not been validated in this skill's live trials.
 
 References: [Claude permission modes](https://code.claude.com/docs/en/permission-modes),
 [noninteractive runs](https://code.claude.com/docs/en/headless),

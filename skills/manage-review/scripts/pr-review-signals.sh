@@ -9,27 +9,25 @@ source "${script_dir}/common.sh"
 pr_number="$(resolve_pr_number "${1:-}")"
 repo="$(resolve_repo)"
 issue_identifier="$(resolve_issue_identifier 2>/dev/null || true)"
-host="$(resolve_host)"
-owner="${repo%/*}"
-name="${repo#*/}"
+readarray -t repo_parts < <(split_repo "${repo}")
+owner="${repo_parts[0]}"
+name="${repo_parts[1]}"
 
-reviews="$(gh api --hostname "$host" --paginate --slurp "repos/${owner}/${name}/pulls/${pr_number}/reviews" | jq 'add // []')"
-review_comments="$(gh api --hostname "$host" --paginate --slurp "repos/${owner}/${name}/pulls/${pr_number}/comments" | jq 'add // []')"
-reactions="$(gh api --hostname "$host" --paginate --slurp "repos/${owner}/${name}/issues/${pr_number}/reactions" | jq 'add // []')"
+reviews="$(gh api "repos/${owner}/${name}/pulls/${pr_number}/reviews")"
+review_comments="$(gh api "repos/${owner}/${name}/pulls/${pr_number}/comments")"
+reactions="$(gh api "repos/${owner}/${name}/issues/${pr_number}/reactions")"
 review_threads="$(
-  gh api --hostname "$host" graphql --paginate --slurp \
-    -f query='query($owner:String!, $name:String!, $number:Int!, $endCursor:String) {
+  gh api graphql \
+    -f query='query($owner:String!, $name:String!, $number:Int!) {
       repository(owner:$owner, name:$name) {
         pullRequest(number:$number) {
-          reviewThreads(first:50, after:$endCursor) {
-            pageInfo { hasNextPage endCursor }
+          reviewThreads(first:50) {
             nodes {
               id
               isResolved
               isOutdated
               path
-              comments(first:100) {
-                pageInfo { hasNextPage endCursor }
+              comments(first:20) {
                 nodes {
                   id
                   body
@@ -62,5 +60,5 @@ jq -n \
     reviews: $reviews,
     reviewComments: $review_comments,
     reactions: $reactions,
-    reviewThreads: [$review_threads[].data.repository.pullRequest.reviewThreads.nodes[]]
+    reviewThreads: $review_threads.data.repository.pullRequest.reviewThreads.nodes
   } + if $issue_identifier == "" then {} else { issueIdentifier: $issue_identifier } end)'

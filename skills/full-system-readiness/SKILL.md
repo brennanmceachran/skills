@@ -1,45 +1,89 @@
 ---
 name: full-system-readiness
-description: Run or resume a fixed, evidence-backed full-system readiness checklist for a large integration branch, release candidate, or bundled change, ending with an explicit ready or blocked verdict. Use for systematic readiness runs; use an open-ended gauntlet for exploratory bug hunting.
+description: Initiate and run the project's full-system readiness workpad for a large integration branch, bundled PR, or release candidate. Use when the user asks to start, continue, beta-test, or execute the full system readiness checklist/run, especially when they want an agent to drive the app with agent-browser, record evidence in a workpad, verify bugs with sub-agents, and produce a final ready/blocked verdict.
 ---
 
 # Full System Readiness
 
-Run the project's checked-in readiness process when one exists. Otherwise use a clearly labeled generated workpad for this run.
+## Core Contract
 
-## Discover The Contract
+Run the checked-in readiness process, not an improvised QA pass. Use these examples as search anchors; confirm matching files, scripts, routes, and workflow states in the current project before using them.
 
-Read repository instructions and search for a readiness checklist, release checklist, workpad template, verification commands, local-runtime instructions, and evidence conventions. Prefer the project's canonical files and commands. If no checklist exists, create a proportional workpad from the request, acceptance criteria, changed surfaces, and discovered verification paths. Label it `Generated readiness workpad` and record that it is specific to this run rather than repository policy. Proceed through safe QA already authorized by the user's readiness request; ask only when a test needs new authority, credentials, destructive access, or a material product decision.
+Use the project's full-system readiness checklist (for example, `docs/full-system-readiness-checklist.md`) as the source template. Copy it
+into a working artifact, work through it from top to bottom, update checkboxes
+and notes as evidence is collected, and end with an explicit final verdict.
 
-Use a user-provided workpad path. Otherwise use the established workpad location, or a clearly named local workpad when no convention exists. Resume an existing workpad; do not overwrite it unless the user asks to restart.
+Do not treat this as a bug-fixing workflow. Keep moving unless the stop
+conditions in the workpad say the current section is blocked.
 
-Record the tested revision, comparison base, environment, URLs, safe test accounts or fixtures, browser/device matrix, and evidence location.
+## Start Or Resume
 
-## Run The Checklist
+1. Read the project's full-system readiness checklist.
+2. Use the user-provided workpad path, or default to `workpad.md` at the repo
+   root.
+3. If the workpad already exists, read it and continue from the current checkbox
+   state. Do not overwrite it unless the user explicitly asks to restart.
+4. If the workpad does not exist, copy the current checklist into it.
+5. Record branch, commit SHA, comparison base, app URL, accounts, browser
+   matrix, and any evidence folder or notes path as soon as those values are
+   known.
 
-1. Start the system through the documented full local or staging entrypoint.
-2. Run cheap automated gates before long interactive passes.
-3. Work top to bottom and keep checkboxes and notes current.
-4. Check a row only when observable evidence proves it.
-5. Note partial, skipped, or environment-limited checks.
-6. Run required production-shaped proofs near the end.
-7. Close sessions and temporary processes unless asked to keep them running.
+## Browser Driver
 
-Use available browser automation and named sessions for distinct actors. Preserve role isolation. Capture URLs, snapshots, screenshots, recordings, logs, traces, database facts, or command output according to what each assertion requires.
+Prefer the `agent-browser` CLI for agent-run passes.
+
+Use named sessions so the run stays readable:
+
+- `visitor` for the public demo surface (for example, `/demo/<fixture>`) signed out.
+- `employee` for the employee workspace (for example, `/conversations`) signed in.
+- `operator-2` for second-operator collaboration checks.
+- `admin` for the administration surface (for example, `/admin`).
+- `docs` for the docs workbench.
+
+Use snapshots, URL checks, screenshots, and text extraction as evidence. Close
+all `agent-browser` sessions before finishing.
+
+## Execution Rules
+
+- Start with the happy path: start the complete local development environment through its canonical entrypoint (for example, `pnpm dev`).
+- Use recovery commands only when the canonical development startup fails or points to them.
+- Run cheap automated gates before the long click pass.
+- Keep production build and Docker-shaped proof near the end.
+- Check off rows only when the evidence supports the row.
+- For partial success, add a note beside the row or in the Bug Log, then decide
+  whether the row can honestly be checked.
+- Keep the workpad current after each section or meaningful discovery.
+- Avoid changing product code during the readiness run unless the user
+  explicitly changes the task from readiness verification to repair.
 
 ## Bug Handling
 
-Read and obey the project's bug-reproduction doctrine and workpad stop rules.
+Follow the workpad stop conditions exactly.
 
-- Log non-blocking findings and continue.
-- Pause only the affected section when a failure prevents honest proof, risks corrupting data, or invalidates many later checks.
-- Do not change product code unless the user expands the task to repair.
-- Independently verify uncertain high-impact findings when authorized and tooling permits.
-- Create external tickets or comments only when authorized. Discover the configured tracker, project, and state conventions.
-- Exercise destructive or submission flows only against fixtures or environments explicitly approved for testing. Never infer permission to contact real people, create real transactions, or mutate customer data.
+For non-blocking bugs:
 
-## Verdict
+1. Log the bug in the workpad Bug Log.
+2. Continue the readiness run.
 
-End with exactly one verdict: `ready`, `ready with known non-blockers`, or `blocked`.
+For bugs that look real but need independent verification:
 
-Report the workpad path, blockers and non-blockers, linked follow-ups when created, commands and sections that passed/failed/skipped, material evidence, tested revision/environment, and any processes intentionally left running.
+1. Launch a sub-agent to reproduce and validate the bug.
+2. Keep the main readiness run moving where possible.
+3. If reproduced, have the sub-agent use the Linear MCP to create a bug-fix
+   ticket in the project associated with the current work, in the pickup-ready state (for example, `Todo`).
+4. Paste the Linear link into the workpad Bug Log.
+
+Pause only the affected section when the bug prevents meaningful readiness
+proof, risks corrupting state, or blocks many later checks.
+
+## Final Response
+
+End with:
+
+- The workpad path.
+- The final verdict: ready, ready with known non-blockers, or blocked.
+- Blocking and non-blocking Linear issue links.
+- Commands that passed, failed, or were skipped.
+- Any running sessions or dev processes that were intentionally left active.
+- A concise note about what changed in the checklist or process, if the run
+  taught something new.

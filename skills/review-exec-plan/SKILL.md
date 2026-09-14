@@ -5,7 +5,7 @@ description: Stress-test a checked-in ExecPlan by running 3 parallel read-only i
 
 # Review ExecPlan
 
-Use this skill when the user wants to pressure-test an ExecPlan before implementation or when a draft plan still feels too vague, too risky, or too easy to misread. This is not a surface-level doc review and it is not a code-writing step. The job is to force independent subagents to mentally implement the exact plan all the way to completion, then use the overlap in their scouting reports to tighten the plan.
+Use this skill when the user wants to pressure-test an ExecPlan before implementation or when a draft plan still feels too vague, too risky, or too easy to misread. This is not a surface-level doc review and it is not a code-writing step. The job is to force independent subagents to mentally implement the exact plan all the way to completion, then use the overlap in their scouting reports to tighten the plan. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
 ## What good looks like
 
@@ -22,14 +22,14 @@ The standard is not "did the plan sound plausible?" The standard is "could a nov
 Start from repo truth, not memory. Read:
 
 1. the exact ExecPlan file under review
-2. the repository's root guidance file (`AGENTS.md`, `CONTRIBUTING.md`, or equivalent)
-3. nested guidance files for the packages, apps, and docs the plan is likely to touch
-4. the repository's planning standard, if one exists
-5. the repository's design principles or architecture rules, if they exist
+2. the project's root `AGENTS.md`
+3. the nested `AGENTS.md` files for the packages, apps, and docs the plan is likely to touch
+4. the project's execution-plan standard (for example, `docs/PLANS.md` or `PLANS.md`)
+5. the project's documented design principles (for example, `docs/design-docs/core-beliefs.md`)
 6. any repo docs directly referenced by the plan or clearly relevant to the seam being changed
 7. any user-provided URLs or upstream docs whose behavior matters to the implementation
 
-If the plan depends on framework or library behavior, read the current installed or official source of truth before delegating. Honor any repository-specific rule about which docs must be read.
+If the plan depends on framework or library behavior, read the official source of truth before delegating. For Next.js work in this repo, read the installed Next docs first, not memory.
 
 ## Build the source pack first
 
@@ -45,15 +45,13 @@ Do not hand the subagents only the plan. Also do not lazily tell them to "look a
 
 ## Delegation model
 
-Run exactly 3 parallel subagents unless the user explicitly asks for a different count, and only when the host's delegation policy and available tools permit it. Skill invocation does not create delegation authority that the host or user has withheld.
+Run exactly 3 parallel subagents unless the user explicitly asks for a different count.
 
 Give all 3 subagents the same source pack and the same instructions. Do not split them by slice. Do not split them by angle. The point is deliberate duplicated effort: if all 3 agents get confused in the same place, the plan is weak there. If they diverge, the plan is still leaving too much room for invention.
 
 The duplicated work is the evaluation surface. You are not trying to cover more ground by specialization. You are trying to learn what a full independent dry-run implementation reveals when 3 agents all try to land the same plan from start to finish.
 
 If you explicitly choose subagent model settings, use the smartest model available and the highest reasoning effort available.
-
-If delegation is unavailable, do not pretend three independent reports exist. Complete one thorough local read-only dry run, use the same implementation-path and assumption rubric, and label the result `limited local fallback`. Explain that independence and overlap evidence are missing. Do not make unavailable delegation a reason to skip the useful review.
 
 ## Non-negotiable subagent instructions
 
@@ -91,7 +89,7 @@ Push for second-order questions only. The right questions are the ones that emer
 
 1. Read the ExecPlan and repo guidance yourself.
 2. Build the source pack and explicit minimum file list.
-3. When delegation is permitted and available, spawn 3 parallel subagents immediately with the same source pack and the same instructions. Otherwise run the limited local fallback described above.
+3. Spawn 3 parallel subagents immediately with the same source pack and the same instructions.
 4. While they run, do your own dry run through the plan and touched files so you can judge their reports against repo reality.
 5. Wait for all reports.
 6. Synthesize the overlap, not the loudest single opinion.
