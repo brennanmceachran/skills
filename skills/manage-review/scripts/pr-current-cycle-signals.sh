@@ -49,20 +49,14 @@ printf '%s\n' "${signals}" | jq \
         .reviews[]
         | select(
             .user.login == $reviewer
-            and (
-              .commit_id == $head
-              or .submitted_at >= $since
-            )
+            and .commit_id == $head
           )
       ],
       reviewComments: [
         .reviewComments[]
         | select(
             .user.login == $reviewer
-            and (
-              .commit_id == $head
-              or .created_at >= $since
-            )
+            and .commit_id == $head
           )
       ],
       reactions: [

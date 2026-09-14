@@ -289,6 +289,13 @@ Default Symphony workspace assumptions:
 
 Helper scripts:
 
+Requires Bash, Git, `gh`, and `jq`, with GitHub authentication for the target
+repository. Reviews/comments are filtered by head SHA; issue reactions have no
+head SHA and are filtered by cycle time. REST results and review-thread pages
+are paginated. Thread comments expose `pageInfo`: if `hasNextPage` is true,
+fetch the remaining comments by thread ID before deciding the thread is resolved
+or fully understood. The raw PR review-comments list also includes all pages.
+
 - `scripts/pr-review-snapshot.sh [pr_number]`
   Returns the basic PR state as one JSON object: repo, PR number, title, URL,
   head ref name, head SHA, review decision, mergeability, draft state, and

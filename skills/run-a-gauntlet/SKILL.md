@@ -81,6 +81,12 @@ keeping those four apart.
 
 
 Start the project's complete local development environment using its canonical entrypoint (for example, `pnpm dev`).
+Before driving the UI, record the resolved startup/status commands, approved
+fixture pair, browser entry URLs, tool registry, persistence access, and trace/log
+access in the run notes. Resolve these from `AGENTS.md`, scripts, schemas, and
+runtime settings; never substitute an example value for an unresolved dependency.
+If evidence access is missing, continue the reachable checks and mark the affected
+claims unverified; do not infer a passing database or trace check from the UI.
 
 
 - **Real model-provider credentials in the local environment configuration are mandatory.** Without them every
@@ -348,6 +354,12 @@ Identify the records that prove the request, the attempted operation, and the
 durable business outcome. Inspect message parts and tool invocations for actual
 arguments and results, workflow snapshots for form state, and lifecycle records
 for downstream effects. Resolve their actual storage names from the project.
+Useful Mastra search anchors include `agent.mastra_messages` (message parts such
+as `parts[].toolInvocation`, plus assistant cost metadata) and
+`agent.mastra_workflow_snapshot` (persisted workflow/form state, often keyed by
+`run_id`). Business-effect anchors include `conversation_lifecycle_entries` and
+`contact_identifiers`. Confirm the installed adapter's schema and message format
+before querying; these examples locate evidence, not a required storage layout.
 For a hypothetical booking, correlate the conversation or trace ID with the
 booking tool invocation and resulting reservation. Check that the requested time
 survived into the tool arguments and the stored record. A logged tool attempt or
@@ -357,6 +369,10 @@ completed workflow does not by itself prove that a reservation was created.
 
 
 Fetch the trace by its ID through the project's local observability endpoint.
+For Grafana/Tempo, a useful route example is
+`/api/datasources/proxy/uid/tempo/api/traces/<traceId>` on the resolved Grafana URL;
+confirm the datasource UID. Search agent spans using the actual recorded name
+(for example, `invoke_agent Assistant`) and correlate Loki logs by trace ID.
 
 
 Query the canonical agent-invocation span for a customer turn. Logs are how

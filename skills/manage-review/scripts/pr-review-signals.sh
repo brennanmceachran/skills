@@ -9,25 +9,26 @@ source "${script_dir}/common.sh"
 pr_number="$(resolve_pr_number "${1:-}")"
 repo="$(resolve_repo)"
 issue_identifier="$(resolve_issue_identifier 2>/dev/null || true)"
-readarray -t repo_parts < <(split_repo "${repo}")
-owner="${repo_parts[0]}"
-name="${repo_parts[1]}"
+owner="${repo%/*}"
+name="${repo#*/}"
 
-reviews="$(gh api "repos/${owner}/${name}/pulls/${pr_number}/reviews")"
-review_comments="$(gh api "repos/${owner}/${name}/pulls/${pr_number}/comments")"
-reactions="$(gh api "repos/${owner}/${name}/issues/${pr_number}/reactions")"
+reviews="$(gh api --paginate --slurp "repos/${owner}/${name}/pulls/${pr_number}/reviews" | jq 'add // []')"
+review_comments="$(gh api --paginate --slurp "repos/${owner}/${name}/pulls/${pr_number}/comments" | jq 'add // []')"
+reactions="$(gh api --paginate --slurp "repos/${owner}/${name}/issues/${pr_number}/reactions" | jq 'add // []')"
 review_threads="$(
-  gh api graphql \
-    -f query='query($owner:String!, $name:String!, $number:Int!) {
+  gh api graphql --paginate --slurp \
+    -f query='query($owner:String!, $name:String!, $number:Int!, $endCursor:String) {
       repository(owner:$owner, name:$name) {
         pullRequest(number:$number) {
-          reviewThreads(first:50) {
+          reviewThreads(first:50, after:$endCursor) {
+            pageInfo { hasNextPage endCursor }
             nodes {
               id
               isResolved
               isOutdated
               path
-              comments(first:20) {
+              comments(first:100) {
+                pageInfo { hasNextPage endCursor }
                 nodes {
                   id
                   body
@@ -60,5 +61,5 @@ jq -n \
     reviews: $reviews,
     reviewComments: $review_comments,
     reactions: $reactions,
-    reviewThreads: $review_threads.data.repository.pullRequest.reviewThreads.nodes
+    reviewThreads: [$review_threads[].data.repository.pullRequest.reviewThreads.nodes[]]
   } + if $issue_identifier == "" then {} else { issueIdentifier: $issue_identifier } end)'

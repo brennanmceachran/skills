@@ -16,7 +16,7 @@ duplicate doctrine back into this skill. Use the example paths and script names 
 
 ## Required Reads
 
-Always read the project's product-design documentation index (for example, `docs/design-docs/product-design-system/index.md`).
+Always read the project's product-design documentation index (for example, `docs/design-docs/product-design-system/index.md`). If no equivalent doctrine exists, identify that missing dependency and obtain the project's design direction before claiming conformance; the skill does not bundle those documents.
 
 Then read the relevant companion docs:
 

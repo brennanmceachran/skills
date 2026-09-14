@@ -18,7 +18,7 @@ conditions in the workpad say the current section is blocked.
 
 ## Start Or Resume
 
-1. Read the project's full-system readiness checklist.
+1. Read the project's full-system readiness checklist. If no equivalent checklist exists, report the missing prerequisite and obtain one before claiming to execute the full readiness process.
 2. Use the user-provided workpad path, or default to `workpad.md` at the repo
    root.
 3. If the workpad already exists, read it and continue from the current checkbox
