@@ -137,10 +137,9 @@ line, not a convenience. (A dealer reserved for the e2e lane is *also* a test fi
 touching it can break tests too — but that is the lesser reason.)
 
 Read the approved demo-dealer allowlist from the project's test-fixture group
-(in the canonical seed catalog (for example, `packages/db/src/seed.ts`)); map the illustrative seven-dealer pattern below to actual fixtures:
-
-**Demo A · Demo B · Demo C · Demo D · Demo E ·
-Demo F · Demo G**
+(in the canonical seed catalog, for example `packages/db/src/seed.ts`). Map the
+contrasts below to actual approved fixtures by reading their effective settings;
+the examples describe test roles, not a catalog to seed or names to search for.
 
 **Drive exactly two per run, chosen because their settings differ.** Two is the
 minimum that can show a divergence and the maximum that fits one careful pass —
@@ -166,30 +165,34 @@ trade-in against one who does not proves the withholding path is the gate
 working rather than a gap. Runs that picked two similar dealers found
 per-dealer bugs late or not at all.
 
-⚠️ **Identify which gates are provider-owned and runtime-resolved; do not look for a fixture that
-turns those on.** Trace the resolved settings snapshot from the upstream
-provider through the **runtime cache** in the project's provider-settings loader (for example, `packages/tools/src/dealer-runtime.ts`);
-a seed row cannot enable a provider-owned gate. The broad-form demo fixture is
-deliberately authored with all four form buttons for this reason: whatever the
-provider withholds, you see the form-availability gate withholding it.
+⚠️ **Trace which source owns each capability gate before choosing fixtures.**
+For example, a fixture may publish a booking button while an external scheduling
+service reports that booking is unavailable. Inspect the effective settings and
+capability-gate implementation to establish which source controls availability.
+Changing a fixture exercises only the settings that fixture actually controls.
+Verify that an authored action is withheld when its effective capability is off,
+and available when it is on; do not mistake an absent action for a rendering bug.
 
-Inspect what IS seeded, and therefore what you can actually choose a pair on
-(in the project's synthetic-surface fixture catalog (for example, `packages/validators/src/demo-surface.ts`); illustrative matrix below):
+Inspect what is seeded in the project's synthetic-surface fixture catalog
+(for example, `packages/validators/src/demo-surface.ts`). Use this hypothetical
+contrast matrix to select exactly two approved fixtures for the current run:
 
-| Dealer | Opening | Steering | Knowledge |
+| Dimension | Configured fixture | Contrasting fixture | What to verify |
 |---|---|---|---|
-| Demo A | 4 (one disabled form card) | 2 skills, 1 safeguard | yes |
-| Demo B | 4 (a form demoted to a row) | 2 skills, 2 safeguards | yes |
-| Demo C | 6 — the cap | 1 skill, 1 safeguard | no |
-| Demo D (bare) | 2 — day-one bare | none | no |
-| Demo E | 4 | 1 skill, 1 safeguard | yes |
-| Demo F (broad forms) | 5 (all four form keys) | 1 skill, 1 *disabled* safeguard | no |
-| Demo G | 4 (a message promoted to a card) | 2 skills, 1 safeguard | yes |
+| Authored opening | Published actions and introductory content | Default or minimally configured opening | Both configured rendering and the empty/default state work |
+| Capability gate | A form action is authored and its capability is enabled | The same action is authored but its capability is disabled | The effective gate controls availability |
+| Agent skills | A task-relevant skill is enabled | That skill is absent or disabled | Skill loading follows configuration |
+| Agent safeguards | A relevant safeguard is enabled | That safeguard is disabled | The same prompt exercises the intended policy difference |
+| Agent knowledge | Relevant reference content is available | That content is absent | Answers are grounded when possible and honest about missing information |
+| Presentation | An action appears as a prominent card | An equivalent action uses another supported presentation | Presentation changes preserve the intended action |
 
-The example catalog is uneven on purpose: both sides of every capability are reachable
-in one bootstrap. Pairing **the bare demo fixture with anything** contrasts a configured
-store against a bare one, which is the cheapest way to catch a surface that
-silently assumes configuration exists.
+These are dimensions to inspect, not a claim that one pair covers every contrast.
+Prioritize a real capability-gate difference and configured-versus-bare behavior;
+record which other differences the chosen pair covers and which remain untested.
+Run comparable prompts and inspect tool invocations, loaded skills, safeguard
+behavior, knowledge use, and rendered actions against each fixture's settings.
+If several settings differ, trace a surprising result to its controlling setting
+before attributing the cause. Do not invent fixtures to make this matrix fit.
 
 Their inventory and settings are real provider data, so richness varies and a
 thin dealer produces boring, unrepresentative failures. Check before committing
@@ -341,10 +344,14 @@ Use the project's supported database access path, not an unconfigured host clien
 Query the local database through its runtime container using the project's resolved connection values.
 
 
-The tables that matter: the persisted message store (for example, `agent.mastra_messages` with `parts[].toolInvocation`) (tool-invocation records for
-the per-call ledger; locate the persisted assistant-message cost metadata),
-the persisted workflow snapshot store (for example, `agent.mastra_workflow_snapshot`) (live form state, keyed by workflow run ID), and
-the conversation lifecycle store (for example, `conversation_lifecycle_entries`) (the reporting spine).
+Identify the records that prove the request, the attempted operation, and the
+durable business outcome. Inspect message parts and tool invocations for actual
+arguments and results, workflow snapshots for form state, and lifecycle records
+for downstream effects. Resolve their actual storage names from the project.
+For a hypothetical booking, correlate the conversation or trace ID with the
+booking tool invocation and resulting reservation. Check that the requested time
+survived into the tool arguments and the stored record. A logged tool attempt or
+completed workflow does not by itself prove that a reservation was created.
 
 **Trace and log backends**, through the project's resolved local observability endpoint:
 
@@ -370,9 +377,11 @@ anything. For every completed form, go look for what it should have written:
 - lead / appointment lifecycle events in the conversation lifecycle store
 - whether a destination table exists in the schema **at all**
 
-That check is what turned "the forms work" into *every completed form is a
-silently lost lead, and neither side knows* — the one finding in that run that
-would get us fired.
+For example, a booking flow might display "Confirmed" even though no reservation
+was saved. Verify the reservation in the receiving system and confirm that the
+operator can find it. Apply the same check to leads, contacts, and other form
+outcomes: the success message proves what was displayed; the record and the
+operator's view prove whether the intended handoff actually happened.
 
 ## Four buckets: classify before you grade
 
@@ -386,17 +395,16 @@ loses credibility:
 | **Model judgment** | The model decided something bad with correct tools | Eval case — **never** a code fix |
 | **Product / design call** | Neither wrong nor decided | Back to the owner as a question |
 
-**Prove the bucket before you assign it.** The pattern to expect: in one run,
-two of the three loudest findings — a demo dealership with none of its own
-brand, a service menu with exactly one option — were us *correctly* passing
-through provider data. Proven by reading provider-prefixed option IDs off the
-wire and by diffing two dealers' configs. The report said so plainly:
+**Prove the bucket before you assign it.** For example, a sparse service menu
+might faithfully reflect an upstream response containing only one option.
+Compare the provider response, tool result, and rendered menu before deciding
+whether options were lost in our code or were never supplied. Compare the two
+fixtures' effective settings when their results differ.
 
-> The instinct to blame our own config handling was wrong, and the evidence
-> says so.
-
-That sentence is worth more to the reader than ten confirmed bugs, because it
-is the one that makes the rest of the report trustworthy.
+If the evidence supports passthrough, say so explicitly and retain any separate
+product question about how to explain limited availability to the customer.
+A report that distinguishes these causes is more useful than one that labels
+every disappointing result a code defect.
 
 **Model findings are out of scope for code fixes.** We can guide the model, not
 control it. Route them to the eval lane in a separate note (with trace ids and

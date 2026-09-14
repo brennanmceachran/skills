@@ -1,6 +1,6 @@
 # Good Ticket Example
 
-Illustrative ticket from an agent developer-page ExecPlan; map the example's symbols to the project. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
+Hypothetical ticket for an agent developer-page ExecPlan; map the example's symbols to the project. Use the example paths and script names as search anchors: locate candidates with `rg --files` and `rg`, then read the matching docs or script definitions to confirm their role. Follow the repository's actual layout and commands; examples do not require creating those paths or assuming those scripts exist.
 
 `Title`
 `[agent-dev-page] - Add a developer-only page for one agent request`
@@ -29,13 +29,13 @@ The finished artifact should be a small developer-only proof page at `/dev`. The
       return <DevProofPage />;
     }
 
-Inside that proof component, the page should mint one anonymous ID in the browser, persist it in local storage, and reuse that same value across repeated submits so the continuity proof is about a stable app actor rather than a fresh identity every time. The page should use one fixed dev-only tenant ID until the app has a real shared tenant source. The visible UI should stay simple and explicit: one text input, one submit button, one streamed response area, one read-only field showing the current anonymous ID, and one read-only panel showing the exact actor payload being sent.
+Inside that proof component, the page should mint one anonymous ID in the browser, persist it in local storage, and reuse that same value across repeated submits so the continuity proof is about a stable app actor rather than a fresh identity every time. Use an approved test identity and the project's existing tenant/authentication boundary; do not introduce a fixed tenant ID into a real implementation just to match this sketch. The visible UI should stay simple and explicit: one text input, one submit button, one streamed response area, one read-only field showing the current anonymous ID, and one read-only panel showing the exact actor payload being sent.
 
-When the user submits, the page should call the normal app-to-API tRPC path through `agent.stream`, not a custom API route or page-local server proxy. Each submit should mint a fresh thread ID and derive a matching resource ID so the proof stays focused on actor continuity rather than thread reuse. The important request shape looks like this:
+When the user submits, the page should call the normal app-to-API tRPC path through `agent.stream`, not a custom API route or page-local server proxy. Each submit should mint a fresh thread ID and derive a matching resource ID so the proof stays focused on actor continuity rather than thread reuse. The illustrative request shape looks like this; resolve `testIdentity` through the project's supported test setup and map the fields to its existing contract:
 
     // Client submit shape (the developer proof component)
     const actor = {
-      tenantId: DEV_TENANT_ID,
+      tenantId: testIdentity.tenantId,
       lookupKeys: [
         {
           type: "anonymous_id" as const,
@@ -53,7 +53,7 @@ When the user submits, the page should call the normal app-to-API tRPC path thro
 
     const stream = await streamAgent.mutateAsync(request);
 
-The point of the page is to make the proof legible both in code and in the browser: the same actor identity is reused across requests, each submit gets a fresh thread, the request goes through the real repo-owned boundary, and the returned text streams back into the page without any second seam being invented.
+Keep the proof invariant when mapping this example to a project: hold identity fixed, vary the request thread, and observe the real streaming boundary. The point of the page is to make the proof legible both in code and in the browser: the same actor identity is reused across requests, each submit gets a fresh thread, the request goes through the real repo-owned boundary, and the returned text streams back into the page without any second seam being invented.
 
 `Scope`
 Add the route gate, the proof page, the local anonymous ID persistence, the direct `agent.stream` submit path, and the visible proof fields needed for a reviewer to understand what is happening.
