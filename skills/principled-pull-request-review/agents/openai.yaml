@@ -1,0 +1,4 @@
+interface:
+  display_name: "Principled PR Review"
+  short_description: "Gate PRs with proofs, checks, and principles"
+  default_prompt: "Use $principled-pull-request-review to review this GitHub PR against the ticket, repository principles, official docs, trusted current-head checks, behavior-relevant proof lanes, real behavior verification, and final-shape review."

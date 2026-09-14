@@ -1,0 +1,4 @@
+interface:
+  display_name: "Draft Exec Plan with User"
+  short_description: "Collaboratively draft stronger ExecPlans"
+  default_prompt: "Use $draft-exec-plan-with-user to research the codebase with me, ask the missing questions, and draft or improve an ExecPlan that is strong enough to check in."

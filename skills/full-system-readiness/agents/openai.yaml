@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full System Readiness"
+  short_description: "Run a fixed evidence-backed readiness workpad"
+  default_prompt: "Use $full-system-readiness to run or resume the project's full-system readiness checklist."

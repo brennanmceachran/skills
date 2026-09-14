@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExecPlan to Linear"
+  short_description: "Turn reviewed ExecPlans into high-context Linear implementation tickets"
+  default_prompt: "Use $execplan-to-linear-ticket to turn the active ExecPlan into one high-context Linear implementation ticket by default."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Final Shape Review"
+  short_description: "Late-stage simplification before merge"
+  default_prompt: "Use $final-shape-review to re-examine this nearly merge-ready implementation and decide whether a materially simpler final shape should be landed now or deferred as crisp follow-up tech debt."
