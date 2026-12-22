@@ -24,6 +24,28 @@ Choose the agents you use. The default installation is project-scoped; add
 same skill both globally and locally. Commit project skill files and
 `skills-lock.json` so teammates can review and share the installed version.
 
+## Plugins
+
+Some skills also come as [Agent Plugins](https://agent-plugins.org/), listed in
+`.claude-plugin/marketplace.json`. Claude Code, Codex and Factory read the same list.
+
+| Plugin            | What it has                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `review`          | `deslop`, `final-shape-review`, `manage-review`, `principled-pull-request-review`, `run-a-gauntlet`       |
+| `git`             | `commit`, `push`, `pull`                                                                                 |
+| `frontend-design` | Anthropic's design skill, read from [their repository](https://github.com/anthropics/claude-plugins-official) |
+| `granola`         | The Granola MCP server: your meeting notes, after you sign in                                            |
+
+```sh
+claude plugin marketplace add brennanmceachran/skills
+claude plugin install review@brennan
+```
+
+```sh
+codex plugin marketplace add brennanmceachran/skills
+codex plugin add review@brennan
+```
+
 ## Skills
 
 | Skill                            | Purpose                                                                       |
@@ -72,7 +94,8 @@ revision. Committed installed files capture the reviewed project snapshot.
 
 ## Maintain
 
-Edit `skills/<name>/SKILL.md` and its required resources in this repository.
+Edit a skill's `SKILL.md` and its required resources in this repository
+(`plugins/<plugin>/skills/<name>/` or `skills/<name>/`).
 Keep skills self-contained and retain useful methods while removing project
 names, fixed workspace paths, credentials, private URLs, and assumed workflow
 states. Mark illustrative examples as fictional. Avoid wrapping ordinary tasks
@@ -85,7 +108,7 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests
 ```
 
-Validation checks skill metadata, bundled links, and shell syntax. The tests
+Validation checks the plugins, skill metadata, bundled links, and shell syntax. The tests
 exercise the real review helpers through a deterministic GitHub CLI fixture;
 they do not make live GitHub or Linear writes. Before releasing substantial
 changes, also test discovery and installation with the skills CLI in a disposable

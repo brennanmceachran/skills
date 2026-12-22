@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / 'skills/manage-review/scripts'
+SCRIPTS = Path(__file__).resolve().parents[1] / 'plugins/review/skills/manage-review/scripts'
 
 
 class ReviewHelpersTest(unittest.TestCase):

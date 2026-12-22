@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "review",
+  "description": "Review a change until it is simple, correct and ready",
+  "author": {
+    "name": "Brennan McEachran"
+  },
+  "repository": "https://github.com/brennanmceachran/skills",
+  "license": "MIT"
+}

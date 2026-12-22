@@ -1,4 +1,5 @@
-"""Validate installable metadata, bundled Markdown links, and shell syntax."""
+"""Validate the plugins, installable metadata, bundled Markdown links, and shell syntax."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -8,7 +9,43 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
-skills = sorted((ROOT / 'skills').iterdir())
+
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        errors.append(f'{path.relative_to(ROOT)}: {exc}')
+        return {}
+
+
+# A plugin follows agent-plugins.org 1.0.0 (Codex rejects 1.1.0 so far). Claude Code reads its own two files
+# beside the standard ones, so they must say the same.
+SCHEMAS = 'https://agent-plugins.org/schemas/1.0.0/'
+FIELDS = {'$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'}
+plugins = sorted(p for p in (ROOT / 'plugins').iterdir() if p.is_dir())
+listed = {e.get('source'): e for e in read(ROOT / '.claude-plugin/marketplace.json').get('plugins', [])
+          if isinstance(e.get('source'), str)}
+for plugin in plugins:
+    standard, claude = read(plugin / 'plugin.json'), read(plugin / '.claude-plugin/plugin.json')
+    entry = listed.pop(f'./plugins/{plugin.name}', {})
+    if standard.get('$schema') != SCHEMAS + 'plugin.schema.json' or set(standard) - FIELDS:
+        errors.append(f'{plugin.name}: plugin.json is not Agent Plugins 1.0.0')
+    for field, value in (('name', plugin.name), ('description', standard.get('description'))):
+        if not value or any(d.get(field) != value for d in (standard, claude, entry)):
+            errors.append(f'{plugin.name}: {field} differs between plugin.json, .claude-plugin/plugin.json and the marketplace')
+    if (plugin / 'mcp.json').exists() or (plugin / '.mcp.json').exists():
+        mcp = read(plugin / 'mcp.json')
+        if mcp.get('$schema') != SCHEMAS + 'mcp.schema.json':
+            errors.append(f'{plugin.name}: mcp.json is not Agent Plugins 1.0.0')
+        servers = {name: {**s, 'type': 'http' if s.get('type') == 'streamable-http' else s.get('type')}
+                   for name, s in mcp.get('mcpServers', {}).items()}
+        if servers != read(plugin / '.mcp.json').get('mcpServers'):
+            errors.append(f'{plugin.name}: mcp.json and .mcp.json list different servers')
+errors += [f'marketplace.json: no folder for {source}' for source in listed]
+
+skills = sorted([*(ROOT / 'skills').iterdir(), *(ROOT / 'plugins').glob('*/skills/*')], key=lambda s: s.name)
+errors += [f'{a.name}: two skills with this name' for a, b in zip(skills, skills[1:]) if a.name == b.name]
 for skill in skills:
     entry = skill / 'SKILL.md'
     if not entry.is_file():
@@ -46,4 +83,4 @@ for skill in skills:
             errors.append(result.stderr.strip())
 if errors:
     raise SystemExit('\n'.join(errors))
-print(f'Validated {len(skills)} skills, bundled links, metadata, and shell syntax.')
+print(f'Validated {len(plugins)} plugins, {len(skills)} skills, bundled links, metadata, and shell syntax.')

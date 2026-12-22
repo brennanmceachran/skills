@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "granola",
+  "description": "Your meeting notes",
+  "author": {
+    "name": "Brennan McEachran"
+  },
+  "repository": "https://github.com/brennanmceachran/skills",
+  "license": "MIT"
+}

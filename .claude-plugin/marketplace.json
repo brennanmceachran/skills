@@ -1,0 +1,33 @@
+{
+  "name": "brennan",
+  "description": "Skills and MCP servers for Claude Code, Codex and every Factory",
+  "owner": {
+    "name": "Brennan McEachran"
+  },
+  "plugins": [
+    {
+      "name": "review",
+      "description": "Review a change until it is simple, correct and ready",
+      "source": "./plugins/review"
+    },
+    {
+      "name": "git",
+      "description": "Commit, push and pull",
+      "source": "./plugins/git"
+    },
+    {
+      "name": "frontend-design",
+      "description": "Distinctive, intentional visual design for new UI",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design"
+      }
+    },
+    {
+      "name": "granola",
+      "description": "Your meeting notes",
+      "source": "./plugins/granola"
+    }
+  ]
+}
