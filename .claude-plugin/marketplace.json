@@ -43,6 +43,11 @@
       "name": "sentry",
       "description": "Errors and performance",
       "source": "./plugins/sentry"
+    },
+    {
+      "name": "vercel",
+      "description": "Projects, deployments and logs",
+      "source": "./plugins/vercel"
     }
   ]
 }
