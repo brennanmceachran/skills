@@ -1,0 +1,7 @@
+{
+  "name": "posthog",
+  "description": "Product analytics and feature flags",
+  "author": {
+    "name": "Brennan McEachran"
+  }
+}

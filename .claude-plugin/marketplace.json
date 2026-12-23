@@ -33,6 +33,11 @@
       "name": "atlassian",
       "description": "Jira tickets and Confluence pages",
       "source": "./plugins/atlassian"
+    },
+    {
+      "name": "posthog",
+      "description": "Product analytics and feature flags",
+      "source": "./plugins/posthog"
     }
   ]
 }
