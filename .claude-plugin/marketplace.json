@@ -28,6 +28,11 @@
       "name": "granola",
       "description": "Your meeting notes",
       "source": "./plugins/granola"
+    },
+    {
+      "name": "atlassian",
+      "description": "Jira tickets and Confluence pages",
+      "source": "./plugins/atlassian"
     }
   ]
 }
