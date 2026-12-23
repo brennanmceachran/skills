@@ -38,6 +38,11 @@
       "name": "posthog",
       "description": "Product analytics and feature flags",
       "source": "./plugins/posthog"
+    },
+    {
+      "name": "sentry",
+      "description": "Errors and performance",
+      "source": "./plugins/sentry"
     }
   ]
 }

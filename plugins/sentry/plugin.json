@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sentry",
+  "description": "Errors and performance",
+  "author": {
+    "name": "Brennan McEachran"
+  },
+  "repository": "https://github.com/brennanmceachran/skills"
+}
